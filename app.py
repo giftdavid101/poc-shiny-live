@@ -97,24 +97,7 @@ overview = ui.nav_panel(
             theme="info"
         ),
         ]
-    ),
-    # ui.layout_columns(
-    #     col_widths=(5,5),
-    #     *[
-    #         ui.card(
-    #             ui.card_header("My Card Title"),
-    #             ui.p("This is a paragraph inside the card."),
-    #             output_widget("bar_by_state")
-    #             ),
-    #         ui.card(
-    #             ui.card_header("My Card Title"),
-    #             ui.p("This is a paragraph inside the card."),
-    #             output_widget("bar_by_gender")
-    #             )
-    #     ]
-                      
-    # ),          
-
+    ),       
     ui.layout_columns(
     col_widths=(6,6),
     *[
@@ -142,9 +125,19 @@ overview = ui.nav_panel(
   
 )
 
+poverty = ui.nav_panel(
+    "Socio-Economics Indicator (Poverty)",
+    ui.layout_columns(
+        col_widths=(4, 4, 4),
+      
+    ),       
+  
+)
+
 
 app_ui = ui.page_navbar(
     overview,
+    poverty,
   
     title=ui.tags.div(
         ui.tags.img(src="logo.png", height="30px", style="margin-right: 10px;"),
