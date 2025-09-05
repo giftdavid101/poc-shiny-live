@@ -8,6 +8,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
+from matplotlib.ticker import FormatStrFormatter
+from poverty import poverty_tab, poverty_data_outputs
 
 # Load dataset
 suicide_data = pd.read_csv("data/who_suicide_latest.csv")
@@ -129,15 +131,12 @@ poverty = ui.nav_panel(
     "Socio-Economics Indicator (Poverty)",
     ui.layout_columns(
         col_widths=(4, 4, 4),
-      
     ),       
-  
 )
-
 
 app_ui = ui.page_navbar(
     overview,
-    poverty,
+    poverty_tab(),
   
     title=ui.tags.div(
         ui.tags.img(src="logo.png", height="30px", style="margin-right: 10px;"),
@@ -289,6 +288,8 @@ def server(input, output, session):
         plt.legend()
         plt.gca().xaxis.set_major_formatter(FormatStrFormatter('%.0f'));
         plt.show();
+
+        poverty_data_outputs
 
 # Create the app object
 app = App(app_ui, server)
