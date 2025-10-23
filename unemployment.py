@@ -23,17 +23,6 @@ sui_mask = nigerian_suicide_cases[['DIM_TIME','RATE_PER_100000_N','DIM_SEX','DIM
 unemployment_data.loc[:, 'Date'] = unemployment_data['Date'].astype(str)
 sui_mask.loc[:, 'Date'] = sui_mask['Date'].astype(str)
 merged_su1 = unemployment_data.merge(sui_mask, on='Date', how='inner')
-# trends = merged_su1.groupby('Date').agg({
-#     'Unemployment Value': 'mean',               # Mean unemployment
-#     'Suicide Rate': 'mean'    # Mean suicide rate
-# }).reset_index()
-
-# merged_su1.rename(columns={
-#     "Value": "Unemployment Value",
-#     "RATE_PER_100000_N": "Suicide Rate",
-#     "DIM_SEX": "Gender",
-#     "Date": "Year",
-# }, inplace=True)
 df_total = unemployment_data[unemployment_data['indicator'] == 'Total Unemployed'].copy()
 df_total['Year'] = df_total['Date'].str.extract(r'(\d{4})').astype(int)
  
