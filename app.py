@@ -10,23 +10,25 @@ import seaborn as sns
 import plotly.express as px
 from matplotlib.ticker import FormatStrFormatter
 from poverty import poverty_tab, poverty_data_outputs
+from unemployment import unemployment_tab, unemployment_data_outputs
+
 
 # Load dataset
 suicide_data = pd.read_csv("data/who_suicide_latest.csv")
-poverty_data = pd.read_csv("data/ndp_poverty2004_2010.csv")
-unemployment_data = pd.read_csv("data/unemployed.csv")
+# poverty_data = pd.read_csv("data/ndp_poverty2004_2010.csv")
+# unemployment_data = pd.read_csv("data/unemployed.csv")
 
 nigerian_suicide_cases = suicide_data[suicide_data["GEO_NAME_SHORT"] == "Nigeria"]
-total_unemployed = unemployment_data[unemployment_data["indicator"] == "Total Unemployed"]
+# total_unemployed = unemployment_data[unemployment_data["indicator"] == "Total Unemployed"]
 
-nigerian_suicide_cases['Date'] = suicide_data['DIM_TIME'].copy()
-nigerian_suicide_cases = nigerian_suicide_cases.copy()
-nigerian_suicide_cases['Date'] = nigerian_suicide_cases['DIM_TIME']
+# nigerian_suicide_cases['Date'] = suicide_data['DIM_TIME'].copy()
+# nigerian_suicide_cases = nigerian_suicide_cases.copy()
+# nigerian_suicide_cases['Date'] = nigerian_suicide_cases['DIM_TIME']
 
-pov_data_sorted = poverty_data.sort_values('Date')
-pov_mask = pov_data_sorted[['region', 'Date', 'Value']].reset_index()
-sui_mask = nigerian_suicide_cases[['DIM_TIME','RATE_PER_100000_N','DIM_SEX','DIM_AGE','Date','GEO_NAME_SHORT']]
-merged_sp1 = pov_mask.merge(sui_mask, on='Date', how='inner')
+# pov_data_sorted = poverty_data.sort_values('Date')
+# pov_mask = pov_data_sorted[['region', 'Date', 'Value']].reset_index()
+# sui_mask = nigerian_suicide_cases[['DIM_TIME','RATE_PER_100000_N','DIM_SEX','DIM_AGE','Date','GEO_NAME_SHORT']]
+# merged_sp1 = pov_mask.merge(sui_mask, on='Date', how='inner')
 
 
 nigerian_suicide_cases.rename(columns={
@@ -38,14 +40,14 @@ nigerian_suicide_cases.rename(columns={
     "DIM_AGE": "Age",
 }, inplace=True)
 
-total_unemployed.rename(columns={
-    "Value": "UE_Value",
-    "Date": "UE_Date",
-}, inplace=True)
+# total_unemployed.rename(columns={
+#     "Value": "UE_Value",
+#     "Date": "UE_Date",
+# }, inplace=True)
 
-poverty_data.rename(columns={
-    "Value": "Pov_Value"
-}, inplace=True)
+# poverty_data.rename(columns={
+#     "Value": "Pov_Value"
+# }, inplace=True)
 
 male_suicide_rate = nigerian_suicide_cases[nigerian_suicide_cases["Gender"] == "MALE"]
 female_suicide_rate = nigerian_suicide_cases[nigerian_suicide_cases["Gender"] == "FEMALE"]
@@ -99,34 +101,36 @@ overview = ui.nav_panel(
             theme="info"
         ),
         ]
-    ),       
+    ),      
     ui.layout_columns(
     col_widths=(6,6),
     *[
+           ui.card(
+            ui.card_header("Bar Charts"),
+            ui.navset_tab(
+                ui.nav_panel("Yearly Average Suicide Rate",  output_widget("suicide_by_gender")),
+                ui.nav_panel("By Age Group",  output_widget("bar_by_gender")), 
+                # ui.nav_panel("By Age Group",  output_widget("trends")), 
+            ),
+            style="height: 650px;"
+            
+        ),
         ui.card(
             ui.card_header("My Card Title"),
             ui.navset_tab(
                 ui.nav_panel("Yearly Average Suicide Rate",  output_widget("bar_by_state")),
-                ui.nav_panel("By Age Group",  output_widget("bar_by_gender")), 
+    
                 ui.nav_panel("By Age and Gender",  output_widget("age_and_gender")), 
             ),
-            
+            style="height: 650px; background:#DEDED1; marginTop: 50px"
         ),
-        ui.card(
-            ui.card_header("My Card Title"),
-            ui.navset_tab(
-                ui.nav_panel("Yearly Average Suicide Rate",  output_widget("suicide_by_gender")),
-                ui.nav_panel("By Age Group",  output_widget("trends")), 
-            ),
-            
-        ),
-
     ],
     )
    
   
 )
-
+poverty_tab()
+unemployment_tab()
 poverty = ui.nav_panel(
     "Socio-Economics Indicator (Poverty)",
     ui.layout_columns(
@@ -137,7 +141,8 @@ poverty = ui.nav_panel(
 app_ui = ui.page_navbar(
     overview,
     poverty_tab(),
-  
+    unemployment_tab(),
+
     title=ui.tags.div(
         ui.tags.img(src="logo.png", height="30px", style="margin-right: 10px;"),
         "Suicide in Nigeria Dashboard",
@@ -220,11 +225,10 @@ def server(input, output, session):
         fig.show()
         return fig
     
-
     @output
     @render_widget
     def suicide_by_gender():
-        filtered_df = nigerian_suicide_cases[nigerian_suicide_cases['Gender'].isin(['MALE', 'FEMALE'])]
+        filtered_df = nigerian_suicide_cases[nigerian_suicide_cases['Gender'].isin(['FEMALE', 'MALE'])]
         # Group by Gender and sum Suicide Rate
         gender_totals = filtered_df.groupby('Gender', as_index=False)['Suicide Rate'].sum()
         fig = px.bar(
@@ -243,53 +247,55 @@ def server(input, output, session):
 
         )
         return fig
+    poverty_data_outputs(output)
+    unemployment_data_outputs(output)
     
-    @output
-    @render_widget
-    def trends():
+    # @output
+    # @render_widget
+    # def trends():
        
-        plt.figure(figsize=(12, 6))
-        sns.lineplot(
-            data=male_suicide_rate,
-            x="Suicide Year", y="Suicide Rate",
-            marker="o",
-            label="Male",
-            color="#1f77b4"
-        )
-        sns.lineplot(
-            data=female_suicide_rate,
-            x="Suicide Year", y="Suicide Rate",
-            marker="o", label="Female", color="#ff7f0e"
-        )
-        sns.lineplot(
-            data=overall_suicide_rate,
-            x="Suicide Year", y="Suicide Rate",
-            marker="o",
-            label="overall suicide rate",
-            color="#2ca02c"
-        )
+        # plt.figure(figsize=(12, 6))
+        # sns.lineplot(
+        #     data=male_suicide_rate,
+        #     x="Suicide Year", y="Suicide Rate",
+        #     marker="o",
+        #     label="Male",
+        #     color="#1f77b4"
+        # )
+        # sns.lineplot(
+        #     data=female_suicide_rate,
+        #     x="Suicide Year", y="Suicide Rate",
+        #     marker="o", label="Female", color="#ff7f0e"
+        # )
+        # sns.lineplot(
+        #     data=overall_suicide_rate,
+        #     x="Suicide Year", y="Suicide Rate",
+        #     marker="o",
+        #     label="overall suicide rate",
+        #     color="#2ca02c"
+        # )
 
-        plt.fill_between(
-            male_suicide_rate["Suicide Year"],
-            male_suicide_rate["Lower_Rate_NL"],
-            male_suicide_rate["Upper_Rate_NU"],
-            alpha=0.2, color="#1f77b4"
-        )
-        plt.fill_between(
-            female_suicide_rate["Suicide Year"],
-            female_suicide_rate["Lower_Rate_NL"],
-            female_suicide_rate["Upper_Rate_NU"],
-            alpha=0.2, color="#ff7f0e"
-        )
+        # plt.fill_between(
+        #     male_suicide_rate["Suicide Year"],
+        #     male_suicide_rate["Lower_Rate_NL"],
+        #     male_suicide_rate["Upper_Rate_NU"],
+        #     alpha=0.2, color="#1f77b4"
+        # )
+        # plt.fill_between(
+        #     female_suicide_rate["Suicide Year"],
+        #     female_suicide_rate["Lower_Rate_NL"],
+        #     female_suicide_rate["Upper_Rate_NU"],
+        #     alpha=0.2, color="#ff7f0e"
+        # )
 
-        plt.ylim(0, 12)
-        plt.grid(alpha=0.3)
-        plt.title("Suicide Mortality Trends in Nigeria (2000-2017)");
-        plt.legend()
-        plt.gca().xaxis.set_major_formatter(FormatStrFormatter('%.0f'));
-        plt.show();
+        # plt.ylim(0, 12)
+        # plt.grid(alpha=0.3)
+        # plt.title("Suicide Mortality Trends in Nigeria (2000-2017)");
+        # plt.legend()
+        # plt.gca().xaxis.set_major_formatter(FormatStrFormatter('%.0f'));
+        # plt.show();
 
-        poverty_data_outputs
+        
 
 # Create the app object
 app = App(app_ui, server)
