@@ -48,13 +48,9 @@ def unemployment_tab():
                 ui.navset_tab(
                     ui.nav_panel("Total Unemployed",output_widget("total_unemployed")),
                     ui.nav_panel("Unemployment by Gender", output_widget("unemployment_vs_gender")),
-                    # ui.nav_panel("Suicide rates by age group for the year 2010 in Nigeria", output_widget("boxplot_suicide_by_age_2010")),
-                    # ui.nav_panel("unemployment_vs_suicide",  output_widget("unemployment_vs_suicide")),
-                    # ui.nav_panel("Suicide Rate",  output_widget("suicide_rate")), 
-                    # ui.nav_panel("Poverty Data for Year (2010)",  output_widget("poverty_data")), 
                 ),      
             ),
-            # ui.card("testing")
+           
             ui.card(
                 ui.card_header("Chart"),
                 ui.navset_tab(
@@ -69,20 +65,6 @@ def unemployment_tab():
 
     
 def unemployment_data_outputs(output):
-    # @output
-    # @render_widget
-    # def unemployment_vs_suicide():
-    #     suicide_2010 = nigerian_suicide_cases[nigerian_suicide_cases["Suicide Year"] == 2010]
-    #     # sns.barplot(data=suicide_2010, x="Gender", y="Suicide Rate")
-    #     # plt.title("Suicide Rate by Gender in Nigeria (2010)");
-    #     fig = px.line(
-    #         merged_su1,
-    #         x="Suicide Year",
-    #         y=["Suicide Rate", "UE_Value"],
-    #         title="Suicide Rate vs Unemployment Rate Over Time",
-    #         labels={"value": "Rate", "variable": "Metric"}
-    #     )
-    #     return fig
 
     @output
     @render_widget
